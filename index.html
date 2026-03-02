@@ -1457,11 +1457,11 @@
         <div class="form-row">
           <div class="form-group col-50">
             <label class="form-label">Staff ID</label>
-            <input type="text" id="display_staff_id" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+            <input type="text" id="display_staff_id_10" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
           </div>
           <div class="form-group col-50">
             <label class="form-label">Employee Name</label>
-            <input type="text" id="display_employee_name" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+            <input type="text" id="display_employee_name_10" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
           </div>
         </div>
         <div class="form-row">
@@ -1560,7 +1560,7 @@
 
         <div class="form-group col-50" style="align-self: flex-start;">
           <label class="form-label">Tarikh <span style="color:red;">*</span></label>
-          <input type="date" id="tarikh_pengakuan" name="tarikh_pengakuan" class="form-control">
+          <input type="date" id="tarikh_pengakuan_10" name="tarikh_pengakuan" class="form-control">
         </div>
       </div>
 
@@ -1598,6 +1598,7 @@
       initSignaturePad('signature-pad');
       initSignaturePad('signature-pad-2');
       initSignaturePad('signature-pad-3');
+      initSignaturePad('signature-pad-4');
     };
 
     // Form Navigation & Conditional Logic
@@ -1624,18 +1625,23 @@
       updateProgress(nextStepId); 
       window.scrollTo({ top: 0, behavior: 'smooth' }); 
 
-      // Logik Auto-Populate & Canvas Resize
+      // Logik Auto-Populate
       setTimeout(() => {
-        if (nextStepId === 5) resizeCanvas('signature-pad');
-        if (nextStepId === 7) resizeCanvas('signature-pad-2');
+        // Tarik data secara automatik ke Langkah 9
         if (nextStepId === 9) {
-          resizeCanvas('signature-pad-3');
-          // Tarik data secara automatik ke Langkah 9
           document.getElementById('display_staff_id').value = document.getElementById('staff_id').value || '-';
           document.getElementById('display_employee_name').value = document.getElementById('staff_name').value || '-';
           document.getElementById('display_nric').value = document.getElementById('ic_passport').value || '-';
           document.getElementById('display_location').value = document.getElementById('cawangan_dimohon').value || '-';
           document.getElementById('display_position').value = document.getElementById('jawatan_dimohon').value || '-';
+        }
+        // Tarik data secara automatik ke Langkah 10
+        if (nextStepId === 10) {
+          document.getElementById('display_staff_id_10').value = document.getElementById('staff_id').value || '-';
+          document.getElementById('display_employee_name_10').value = document.getElementById('staff_name').value || '-';
+          document.getElementById('display_nric_10').value = document.getElementById('ic_passport').value || '-';
+          document.getElementById('display_location_10').value = document.getElementById('cawangan_dimohon').value || '-';
+          document.getElementById('display_position_10').value = document.getElementById('jawatan_dimohon').value || '-';
         }
       }, 50);
     }
