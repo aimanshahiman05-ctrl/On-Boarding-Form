@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Step Application Form</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    /* --- CSS STYLES --- */
+    * { 
+      box-sizing: border-box; 
+      font-family: 'Inter', Arial, sans-serif; 
+    }
+
+    body {
+      background: linear-gradient(135deg, #f0f2f5 0%, #e2e8f0 100%);
+      padding: 30px 20px;
+      min-height: 100vh;
+      margin: 0;
+      color: #333;
+    }
+
+    .form-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    /* --- Progress Bar --- */
+    .progress-container {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .progress-container::before {
+      content: '';
+      background-color: #e2e8f0;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      height: 4px;
+      width: 100%;
+      z-index: 1;
+      border-radius: 2px;
+    }
+    .step-indicator {
+      background-color: #fff;
+      border: 3px solid #e2e8f0;
+      color: #94a3b8;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      z-index: 2;
+      transition: 0.3s ease;
+      font-size: 0.9rem;
+    }
+    .step-indicator.active {
+      border-color: #c74c2b;
+      color: #c74c2b;
+      background-color: #fffdfc;
+    }
+    .step-indicator.completed {
+      background-color: #c74c2b;
+      border-color: #c74c2b;
+      color: #fff;
+    }
+
+    .form-step {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .form-step.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-top: 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #1e293b;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+
+    .subsection-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      margin-top: 35px;
+      color: #334155;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .col-50 { flex: 1; }
+    .col-70 { flex: 7; }
+    .col-30 { flex: 3; }
+    .col-33 { flex: 1; }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .form-label-normal {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: #333;
+      transition: all 0.2s;
+      background-color: #f8fafc;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #c74c2b;
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(199, 76, 43, 0.15);
+    }
+
+    .mb-2 { margin-bottom: 12px; }
+
+    .form-hint {
+      display: block;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .file-upload-box {
+      border: 2px dashed #cbd5e1;
+      padding: 30px;
+      background-color: #f8fafc;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 400px;
+      transition: 0.2s;
+    }
+    .file-upload-box:hover {
+      border-color: #c74c2b;
+      background-color: #fffdfc;
+    }
+
+    .radio-group label {
+      margin-right: 20px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    input[type="radio"], input[type="checkbox"] {
+      accent-color: #c74c2b;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Dynamic Row Styles */
+    .dynamic-headers {
+      display: flex;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      padding-left: 35px;
+      gap: 20px;
+      color: #475569;
+    }
+    
+    .dynamic-row { margin-bottom: 12px; gap: 20px; }
+    .col-field { flex: 1; }
+
+    .btn-remove {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ef4444;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      transition: 0.2s;
+    }
+    .btn-remove:hover { background-color: #ef4444; color: #fff; }
+
+    .btn-tambah {
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 8px;
+      background-color: transparent;
+      color: #c74c2b;
+      border: 2px solid #c74c2b;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-tambah:hover { background-color: #c74c2b; color: #fff; }
+
+    /* Navigation Buttons */
+    .button-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 50px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 25px;
+    }
+
+    .nav-buttons-left { display: flex; gap: 12px; }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background-color: #c74c2b; 
+      color: white;
+      box-shadow: 0 4px 6px rgba(199, 76, 43, 0.2);
+    }
+    .btn-primary:hover {
+      background-color: #b04022;
+      box-shadow: 0 6px 12px rgba(199, 76, 43, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background-color: #fff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover {
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    textarea.form-control { resize: vertical; min-height: 100px; }
+
+    /* Signature Styles */
+    .signature-container {
+      border: 1px solid #cbd5e1; 
+      border-radius: 6px; 
+      padding: 10px; 
+      background: #f8fafc;
+    }
+    #signature-pad, #signature-pad-2 , #signature-pad-3, #signature-pad-4 {
+      border-bottom: 1px solid #e2e8f0; 
+      cursor: crosshair; 
+      width: 100%; 
+      touch-action: none;
+      background-color: #fff;
+      border-radius: 4px;
+    }
+    .sig-btn {
+      color: #64748b; 
+      text-decoration: none; 
+      margin-right: 12px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .sig-btn:hover { color: #c74c2b; }
+    .sig-btn.active-mode {
+      font-weight: 700;
+      color: #c74c2b;
+      text-decoration: underline;
+    }
+    #signature-text, #signature-text-2, #signature-text-3, #signature-text-4 {
+      font-family: 'Brush Script MT', 'Lucida Handwriting', cursive; 
+      font-size: 2.5rem; 
+      height: 150px; 
+      text-align: center;
+      width: 100%;
+      background: #fff;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+    }
+    .switch input { 
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider {
+      background-color: #c74c2b;
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+
+    <div class="progress-container">
+      <div class="step-indicator active" id="indicator-1">1</div>
+      <div class="step-indicator" id="indicator-2">2</div>
+      <div class="step-indicator" id="indicator-3">3</div>
+      <div class="step-indicator" id="indicator-4">4</div>
+      <div class="step-indicator" id="indicator-5">5</div>
+      <div class="step-indicator" id="indicator-6">6</div>
+      <div class="step-indicator" id="indicator-7">7</div>
+      <div class="step-indicator" id="indicator-8">8</div>
+      <div class="step-indicator" id="indicator-9">9</div>
+      <div class="step-indicator" id="indicator-10">10</div>
+    </div>
+    
+    <div id="step-1" class="form-step active">
+      
+      <div class="form-group">
+        <label class="form-label">Gambar Swafoto</label>
+        <div class="file-upload-box">
+          <input type="file" id="gambar_swafoto" name="gambar_swafoto" accept="image/*">
+          <br><br>
+          <span style="color: #666; font-size: 0.85rem;">Upload or drag files here.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Jenis Pekerjaan</label>
+        <select id="jenis_pekerjaan" name="jenis_pekerjaan" class="form-control">
+          <option value="">Sila Pilih...</option>
+          <option value="Full Time">Full Time</option>
+          <option value="Part Time">Part Time</option>
+          <option value="Freelance">Freelance</option>
+        </select>
+      </div>
+
+      <h2 class="section-title">A) Maklumat Peribadi</h2>
+      <div style="border-bottom: 2px solid #eee; margin-bottom: 20px;"></div>
+
+      <div class="form-group">
+        <label class="form-label">Nama Penuh Pemohon</label>
+        <input type="text" id="nama_penuh" name="nama_penuh" class="form-control" placeholder="Nama Penuh">
+        <small class="form-hint">(Seperti dalam Kad Pengenalan)</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-70">
+          <label class="form-label">No. Kad Pengenalan/ No. Passport</label>
+          <input type="text" id="ic_passport" name="ic_passport" class="form-control">
+          <small class="form-hint">Isikan tanpa '-'</small>
+        </div>
+        <div class="form-group col-30">
+          <label class="form-label">Umur</label>
+          <input type="number" id="umur" name="umur" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Alamat Tempat Tinggal dan Alamat Surat Menyurat Berbeza?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="alamat_berbeza" value="Yes" onclick="toggleMailingAddress()"> Yes</label>
+          <label><input type="radio" name="alamat_berbeza" value="No" checked onclick="toggleMailingAddress()"> No</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Alamat Tempat Tinggal</label>
+        <input type="text" id="alamat_1" name="alamat_1" class="form-control mb-2" placeholder="Address Line 1">
+        <input type="text" id="alamat_2" name="alamat_2" class="form-control mb-2" placeholder="Address Line 2">
+        <div class="form-row">
+          <div class="form-group col-50">
+            <input type="text" id="poskod" name="poskod" class="form-control" placeholder="Postal / Zip Code">
+          </div>
+          <div class="form-group col-50">
+            <select id="negara" name="negara" class="form-control"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="alamat_surat_menyurat_section" class="form-group hidden">
+        <label class="form-label">Alamat Surat Menyurat</label>
+        <input type="text" id="surat_alamat_1" name="surat_alamat_1" class="form-control mb-2" placeholder="Address Line 1">
+        <input type="text" id="surat_alamat_2" name="surat_alamat_2" class="form-control mb-2" placeholder="Address Line 2">
+        <div class="form-row">
+          <div class="form-group col-50">
+            <input type="text" id="surat_poskod" name="surat_poskod" class="form-control" placeholder="Postal / Zip Code">
+          </div>
+          <div class="form-group col-50">
+            <select id="surat_negara" name="surat_negara" class="form-control"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">No. Telefon</label>
+          <input type="tel" id="no_telefon" name="no_telefon" class="form-control">
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Alamat Email</label>
+          <input type="email" id="email" name="email" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Warganegara</label>
+          <input type="text" id="warganegara" name="warganegara" class="form-control">
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Bangsa</label>
+          <input type="text" id="bangsa" name="bangsa" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Agama</label>
+          <input type="text" id="agama" name="agama" class="form-control">
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Jantina</label>
+          <select id="jantina" name="jantina" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Lelaki">Lelaki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Tarikh Lahir</label>
+          <input type="date" id="tarikh_lahir" name="tarikh_lahir" class="form-control">
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Tempat Lahir</label>
+          <input type="text" id="tempat_lahir" name="tempat_lahir" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Status Perkahwinan</label>
+        <select id="status_perkahwinan" name="status_perkahwinan" class="form-control">
+          <option value="">Sila Pilih...</option>
+          <option value="Bujang">Bujang</option>
+          <option value="Berkahwin">Berkahwin</option>
+          <option value="Ibu/Bapa Tunggal">Ibu/Bapa Tunggal</option>
+          <option value="Duda/Janda (tanpa anak)">Duda/Janda (tanpa anak)</option>
+        </select>
+      </div>
+
+      <div class="button-group">
+        <div></div>
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-primary" onclick="nextStep(1)">Next ></button>
+          <button type="button" class="btn btn-outline">Save</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="step-2" class="form-step">
+      <h2 class="section-title">B) Maklumat Keluarga dan Waris</h2>
+      <p class="section-subtitle">Maklumat ini akan digunakan sekiranya berlaku kecemasan kepada anda.</p>
+
+      <h3 class="subsection-title">Maklumat Waris Terdekat</h3>
+      <p class="section-subtitle">Berikan sekurang-kurang 3 maklumat waris terdekat anda samada pasangan anda, adik beradik atau saudara-mara anda.</p>
+      
+      <div class="dynamic-headers">
+        <div class="col-field">Nama</div>
+        <div class="col-field">Hubungan</div>
+        <div class="col-field">No. Telefon</div>
+      </div>
+
+      <div id="waris_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="waris_nama[]">
+          <input type="text" class="form-control col-field" name="waris_hubungan[]">
+          <input type="text" class="form-control col-field" name="waris_telefon[]">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addWarisRow()">+ Tambah</button>
+
+      <h3 class="subsection-title" style="margin-top: 40px;">Maklumat Keluarga (Ibu,Bapa, Adik Beradik)</h3>
+      
+      <div class="dynamic-headers">
+        <div class="col-field" style="flex: 2.5;">Nama</div>
+        <div class="col-field" style="flex: 1;">Umur</div>
+        <div class="col-field" style="flex: 2;">Pekerjaan</div>
+        <div class="col-field" style="flex: 2;">Phone</div>
+      </div>
+
+      <div id="keluarga_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="keluarga_nama[]" style="flex: 2.5;" placeholder="Nama">
+          <input type="text" class="form-control col-field" name="keluarga_umur[]" style="flex: 1;" placeholder="Umur">
+          <input type="text" class="form-control col-field" name="keluarga_pekerjaan[]" style="flex: 2;" placeholder="Pekerjaan">
+          <input type="text" class="form-control col-field" name="keluarga_phone[]" style="flex: 2;" placeholder="Nombor Telefon">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addKeluargaRow()">+ Tambah</button>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(2)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-3" class="form-step">
+      
+      <h2 class="section-title">C) Pendidikan/Profesional</h2>
+      <div class="dynamic-headers">
+        <div class="col-field" style="flex: 3;">Sekolah/Kolej/Universiti</div>
+        <div class="col-field" style="flex: 2;">Pencapaian</div>
+        <div class="col-field" style="flex: 1;">Tahun</div>
+        <div class="col-field" style="flex: 1;">Gred</div>
+      </div>
+
+      <div id="pendidikan_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="pendidikan_sekolah[]" style="flex: 3;" placeholder="Sekolah/Kolej/Universiti">
+          <input type="text" class="form-control col-field" name="pendidikan_pencapaian[]" style="flex: 2;" placeholder="Pencapaian">
+          <input type="text" class="form-control col-field" name="pendidikan_tahun[]" style="flex: 1;" placeholder="Tahun">
+          <input type="text" class="form-control col-field" name="pendidikan_gred[]" style="flex: 1;" placeholder="Gred Akhir">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addPendidikanRow()">+ Add Item</button>
+
+      <div class="form-row" style="margin-top: 30px; align-items: flex-start;">
+        <div class="form-group col-50">
+          <label class="form-label">Status Pekerjaan Sekarang?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="status_pekerjaan_sekarang" value="Masih Bekerja" onclick="toggleKerjaSekarang()"> Masih Bekerja</label>
+            <label><input type="radio" name="status_pekerjaan_sekarang" value="Tidak Bekerja" checked onclick="toggleKerjaSekarang()"> Tidak Bekerja</label>
+          </div>
+        </div>
+        
+        <div class="form-group col-50 hidden" id="tempoh_notis_section">
+          <label class="form-label">Tempoh Notis Berhenti Kerja</label>
+          <select id="tempoh_notis" name="tempoh_notis" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Tiada notis">Tiada notis</option>
+            <option value="14 Hari">14 Hari</option>
+            <option value="1 bulan">1 Bulan</option>
+            <option value="2 Bulan">2 Bulan</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="maklumat_pekerjaan_sekarang_section" class="hidden">
+        <h2 class="section-title">D) Maklumat Pekerjaan Sekarang</h2>
+        <div class="form-row">
+          <div class="form-group col-50">
+            <label class="form-label">Nama Majikan</label>
+            <input type="text" id="majikan_sekarang" name="majikan_sekarang" class="form-control">
+          </div>
+          <div class="form-group col-50">
+            <label class="form-label">Jenis Perniagaan</label>
+            <input type="text" id="jenis_perniagaan_sekarang" name="jenis_perniagaan_sekarang" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-50">
+            <label class="form-label">Tarikh Mula Bekerja</label>
+            <input type="date" id="tarikh_mula_sekarang" name="tarikh_mula_sekarang" class="form-control">
+          </div>
+          <div class="form-group col-50">
+            <label class="form-label">Tarikh Akhir Bekerja</label>
+            <input type="date" id="tarikh_akhir_sekarang" name="tarikh_akhir_sekarang" class="form-control">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-50">
+            <label class="form-label">Gaji Permulaan (RM)</label>
+            <input type="text" id="gaji_mula_sekarang" name="gaji_mula_sekarang" class="form-control" placeholder="Gaji Permulaan">
+          </div>
+          <div class="form-group col-50">
+            <label class="form-label">Gaji Terkini (RM)</label>
+            <input type="text" id="gaji_terkini_sekarang" name="gaji_terkini_sekarang" class="form-control" placeholder="Gaji Sekarang">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-33">
+            <label class="form-label">Nama Penyelia</label>
+            <input type="text" id="nama_penyelia" name="nama_penyelia" class="form-control" placeholder="Nama Penyelia">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">Jawatan Penyelia</label>
+            <input type="text" id="jawatan_penyelia" name="jawatan_penyelia" class="form-control" placeholder="Jawatan">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">No. Telefon</label>
+            <input type="tel" id="telefon_penyelia" name="telefon_penyelia" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nyatakan ringkasan mengenai tugas dan tanggungjawab pekerjaan anda sekarang.</label>
+          <input type="text" id="tugas_sekarang" name="tugas_sekarang" class="form-control" placeholder="Ringkasan tugas dan tanggungjawab">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nyatakan dengan ringkas, alasan anda mencari pekerjaan baru.</label>
+          <input type="text" id="alasan_cari_kerja" name="alasan_cari_kerja" class="form-control">
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 30px;">E) Pengalaman Kerja</h2>
+      <div class="dynamic-headers">
+        <div class="col-field" style="flex: 2;">Nama Majikan</div>
+        <div class="col-field" style="flex: 1;">Tempoh Bekerja</div>
+        <div class="col-field" style="flex: 2;">Jawatan Terakhir</div>
+        <div class="col-field" style="flex: 1;">Gaji Terakhir</div>
+        <div class="col-field" style="flex: 2;">Sebab Berhenti</div>
+      </div>
+
+      <div id="pengalaman_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="kerja_majikan[]" style="flex: 2;" placeholder="Majikan">
+          <input type="text" class="form-control col-field" name="kerja_tempoh[]" style="flex: 1;" placeholder="">
+          <input type="text" class="form-control col-field" name="kerja_jawatan[]" style="flex: 2;" placeholder="Jawatan">
+          <input type="text" class="form-control col-field" name="kerja_gaji[]" style="flex: 1;" placeholder="Gaji">
+          <input type="text" class="form-control col-field" name="kerja_sebab[]" style="flex: 2;" placeholder="Sebab berhenti">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addPengalamanRow()">+ Add Item</button>
+
+      <div class="form-group" style="margin-top: 30px;">
+        <label class="form-label">Upload Resume</label>
+        <div class="file-upload-box">
+          <input type="file" id="resume_upload" name="resume_upload" accept=".pdf,.doc,.docx">
+          <br><br>
+          <span style="color: #666; font-size: 0.85rem;">Upload or drag files here.</span>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 30px;">F) Kecekapan Bahasa dan Dialek</h2>
+      <div class="form-row" style="margin-bottom: 20px;">
+        <div class="form-group col-30">
+          <label class="form-label">Bahasa Percakapan (Utama)</label>
+          <select id="bahasa_percakapan" name="bahasa_percakapan" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Melayu">Melayu</option>
+            <option value="Inggeris">Inggeris</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Cina">Cina</option>
+          </select>
+        </div>
+        <div class="form-group col-30">
+          <label class="form-label">Bahasa Membaca (Utama)</label>
+          <select id="bahasa_membaca" name="bahasa_membaca" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Melayu">Melayu</option>
+            <option value="Inggeris">Inggeris</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Cina">Cina</option>
+          </select>
+        </div>
+        <div class="form-group col-30">
+          <label class="form-label">Bahasa Menulis (Utama)</label>
+          <select id="bahasa_menulis" name="bahasa_menulis" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Melayu">Melayu</option>
+            <option value="Inggeris">Inggeris</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Cina">Cina</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="form-label">Pengetahuan Bahasa dan Dialek</label>
+      <div class="dynamic-headers">
+        <div class="col-field">Jenis Bahasa</div>
+        <div class="col-field">Tahap Penguasaan</div>
+      </div>
+
+      <div id="bahasa_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="bahasa_lain[]" placeholder="Bahasa">
+          <input type="text" class="form-control col-field" name="bahasa_tahap[]" placeholder="Tahap">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addBahasaRow()">+ Add Item</button>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(3)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-4" class="form-step">
+      
+      <h2 class="section-title">G) Lain-Lain Maklumat</h2>
+
+      <div class="form-group">
+        <label class="form-label-normal">Adakah anda pernah terbabit dengan kes yang melibatkan pihak polis atau pernah didakwa dan/atau disabitkan di mana-mana mahkamah atau pernah dipenjara?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="kes_polis" value="Yes" onclick="togglePolis()"> Yes</label>
+          <label><input type="radio" name="kes_polis" value="No" checked onclick="togglePolis()"> No</label>
+        </div>
+      </div>
+      <div id="kes_polis_section" class="form-group hidden">
+        <label class="form-label-normal">Nyatakan kesalahan yang disabit dan status.</label>
+        <textarea id="kesalahan_polis" name="kesalahan_polis" class="form-control" placeholder="Nyatakan kesalahan yang disabit dan status."></textarea>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label-normal">Adakah anda seorang yang muflis?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="muflis" value="Yes"> Yes</label>
+          <label><input type="radio" name="muflis" value="No" checked> No</label>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label-normal">Adakah anda pernah bekerja dengan Kumpulan Syarikat SK Rich sebelum ini?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="kerja_sk_rich" value="Yes" onclick="toggleKerjaSKRich()"> Yes</label>
+          <label><input type="radio" name="kerja_sk_rich" value="No" checked onclick="toggleKerjaSKRich()"> No</label>
+        </div>
+      </div>
+      <div id="kerja_sk_rich_section" class="form-group hidden">
+        <label class="form-label-normal">Nyatakan Tahun, Jawatan dan sebab berhenti</label>
+        <input type="text" id="sejarah_sk_rich" name="sejarah_sk_rich" class="form-control" placeholder="Nyatakan Tahun, Jawatan dan sebab berhenti">
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label-normal">Adakah anda mempunyai saudara mara yang bekerja dengan Kumpulan Syarikat SK Rich?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="saudara_sk_rich" value="Yes" onclick="toggleSaudaraSKRich()"> Yes</label>
+          <label><input type="radio" name="saudara_sk_rich" value="No" checked onclick="toggleSaudaraSKRich()"> No</label>
+        </div>
+      </div>
+      <div id="saudara_sk_rich_section" class="form-group hidden">
+        <label class="form-label-normal">Nyatakan Nama dan jawatan serta cawangan bekerja</label>
+        <input type="text" id="maklumat_saudara_sk_rich" name="maklumat_saudara_sk_rich" class="form-control" placeholder="Nyatakan Nama dan jawatan serta cawangan bekerja">
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label-normal">Adakah anda pemegang kad OKU?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="oku" value="Yes" onclick="toggleOKU()"> Yes</label>
+          <label><input type="radio" name="oku" value="No" checked onclick="toggleOKU()"> No</label>
+        </div>
+      </div>
+      <div id="oku_section" class="form-group hidden">
+        <label class="form-label-normal">Jenis OKU</label>
+        <input type="text" id="jenis_oku" name="jenis_oku" class="form-control" placeholder="Nyatakan jenis OKU">
+      </div>
+
+      <h2 class="section-title" style="margin-top: 40px;">H) Maklumat Rujukan</h2>
+      <p class="section-subtitle">Berikan sekurang-kurang 1 maklumat rujukan terdekat anda untuk semakan prestasi pekerjaan dan kemahiran lampau.</p>
+
+      <div class="dynamic-headers">
+        <div class="col-field">Nama</div>
+        <div class="col-field">Jawatan</div>
+        <div class="col-field">Syarikat</div>
+        <div class="col-field">No. Telefon</div>
+      </div>
+
+      <div id="rujukan_container">
+        <div class="form-row dynamic-row">
+          <button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button>
+          <input type="text" class="form-control col-field" name="rujukan_nama[]">
+          <input type="text" class="form-control col-field" name="rujukan_jawatan[]">
+          <input type="text" class="form-control col-field" name="rujukan_syarikat[]">
+          <input type="text" class="form-control col-field" name="rujukan_telefon[]">
+        </div>
+      </div>
+      <button type="button" class="btn-tambah" onclick="addRujukanRow()">+ Tambah</button>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(4)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-5" class="form-step">
+      <h2 class="section-title">I) Pengistiharaan Dan Persetujuan</h2>
+      
+      <p style="font-size: 0.9rem; margin-bottom: 15px; line-height: 1.5;">
+        Saya dengan ini mengaku bahawa semua maklumat yang diberikan adalah benar dan tepat dan saya bukan penagih dadah dan tidak mempunyai penyakit seperti AIDS, Hepatitis B dan siflis.
+      </p>
+      <p style="font-size: 0.9rem; margin-bottom: 30px; line-height: 1.5;">
+        Saya memahami dan menerima sekiranya maklumat di atas tidak benar, pihak Syarikat berhak untuk mengambil tindakan yang sewajarnya atau menamatkan pekerjaan saya tanpa notis.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Saya juga mengaku saya TIDAK mempunyai atau sedang mengalami apa-apa penyakit.</label>
+        <div class="radio-group" style="margin-top: 5px;">
+          <label><input type="radio" name="tiada_penyakit" value="Yes" onclick="togglePenyakit()"> Yes</label>
+          <label><input type="radio" name="tiada_penyakit" value="No" checked onclick="togglePenyakit()"> No</label>
+        </div>
+      </div>
+
+      <div id="penyakit_section" class="form-group">
+        <label class="form-label" style="margin-top: 15px;">Sila jelaskan jika anda mempunyai sebarang penyakit <span style="color:red;">*</span></label>
+        <input type="text" id="penjelasan_penyakit" name="penjelasan_penyakit" class="form-control" placeholder="Sila jelaskan jika anda mempunyai sebarang penyakit">
+      </div>
+
+      <p style="font-size: 0.9rem; margin-top: 30px; margin-bottom: 20px; line-height: 1.5;">
+        Saya dengan ini memberi kebenaran kepada pihak Syarikat untuk membuat semakan bagi sebarang pertanyaan berkenaan pekerjaan saya terdahulu.
+      </p>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Tandatangan Pemohon <span style="color:red;">*</span></label>
+          <div class="signature-container">
+            <div id="draw-mode">
+              <canvas id="signature-pad" width="400" height="150"></canvas>
+              <button type="button" onclick="clearSignature()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#666; margin-top:5px;">&times;</button>
+            </div>
+            <div id="type-mode" class="hidden">
+              <input type="text" id="signature-text" class="form-control" placeholder="Type signature...">
+            </div>
+            <div style="text-align: right; margin-top: 5px; font-size: 0.85rem;">
+              <a href="#" id="btn-draw" class="sig-btn active-mode" onclick="setSignatureMode('draw'); return false;">draw</a>
+              <a href="#" id="btn-type" class="sig-btn" onclick="setSignatureMode('type'); return false;">type</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-50" style="align-self: flex-start;">
+          <label class="form-label">Tarikh <span style="color:red;">*</span></label>
+          <input type="date" id="tarikh_tandatangan" name="tarikh_tandatangan" class="form-control">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(5)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(5)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-6" class="form-step">
+      
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Jawatan <span style="color:red;">*</span></label>
+          <select id="jawatan_dimohon" name="jawatan_dimohon" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Store Assistant">Store Assistant</option>
+            <option value="Branch Manager">Branch Manager</option>
+            <option value="Sales Advisor ( Online )">Sales Advisor ( Online )</option>
+            <option value="Assistant Branch Manager">Assistant Branch Manager</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Retail Assistant">Retail Assistant</option>
+            <option value="Cashier">Cashier</option>
+            <option value="Manager">Manager</option>
+            <option value="Assistant Manager">Assistant Manager</option>
+            <option value="Executive">Executive</option>
+            <option value="Lorry Driver">Lorry Driver</option>
+            <option value="General Worker">General Worker</option>
+            <option value="Warehouse Executive">Warehouse Executive</option>
+          </select>
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Cawangan <span style="color:red;">*</span></label>
+          <select id="cawangan_dimohon" name="cawangan_dimohon" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Headquarters">Headquarters</option>
+            <option value="Setapak">Setapak</option>
+            <option value="Shah Alam">Shah Alam</option>
+            <option value="Subang">Subang</option>
+            <option value="Kapar">Kapar</option>
+            <option value="Seri Kembangan">Seri Kembangan</option>
+            <option value="Ipoh">Ipoh</option>
+            <option value="Senawang">Senawang</option>
+            <option value="Kota Masai">Kota Masai</option>
+            <option value="Kuantan">Kuantan</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 30px;">Maklumat Pembayaran</h2>
+      
+      <div class="form-row" style="align-items: flex-start;">
+        <div class="form-group col-50">
+          <label class="form-label">Jenis Pemilikan Akaun</label>
+          <select id="jenis_pemilikan_akaun" name="jenis_pemilikan_akaun" class="form-control" onchange="toggleAkaunBersama()">
+            <option value="Akaun Sendiri">Akaun Sendiri</option>
+            <option value="Akaun Pihak Lain">Akaun Pihak Lain</option>
+          </select>
+        </div>
+        
+        <div id="hubungan_akaun_section" class="form-group col-50 hidden">
+          <label class="form-label">Hubungan Dengan Pemilik Akaun <span style="color:red;">*</span></label>
+          <input type="text" id="hubungan_pemilik_akaun" name="hubungan_pemilik_akaun" class="form-control" placeholder="Contoh: Suami / Isteri / Ibu / Bapa">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nama Pemilik Akaun Bank <span style="color:red;">*</span></label>
+        <input type="text" id="nama_pemilik_akaun" name="nama_pemilik_akaun" class="form-control">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-33">
+          <label class="form-label">Nama Bank <span style="color:red;">*</span></label>
+          <input type="text" id="nama_bank" name="nama_bank" class="form-control">
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">No. Akaun Bank <span style="color:red;">*</span></label>
+          <input type="text" id="no_akaun_bank" name="no_akaun_bank" class="form-control">
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">No. Kad Pengenalan <span style="color:red;">*</span></label>
+          <input type="text" id="ic_bank" name="ic_bank" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-33">
+          <label class="form-label">No. KWSP</label>
+          <input type="text" id="no_kwsp" name="no_kwsp" class="form-control">
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">No. Perkeso</label>
+          <input type="text" id="no_perkeso" name="no_perkeso" class="form-control">
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">No. Cukai Pendapatan (TIN)</label>
+          <input type="text" id="no_tin" name="no_tin" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label">Salinan No. Akaun Bank</label>
+        <div class="file-upload-box" style="max-width: 100%;">
+          <input type="file" id="salinan_akaun_bank" name="salinan_akaun_bank" accept="image/*,.pdf">
+          <br><br>
+          <span style="color: #666; font-size: 0.85rem;">Upload or drag files here.</span>
+        </div>
+        <small class="form-hint" style="margin-top: 10px;">Muatnaik No.Akaun Bank</small>
+      </div>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(6)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(6)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-7" class="form-step">
+      <h2 class="section-title">Maklumat Kesihatan</h2>
+      
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Berat Badan (KG)</label>
+          <input type="number" id="berat_badan" name="berat_badan" class="form-control">
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Tinggi (CM)</label>
+          <input type="number" id="tinggi" name="tinggi" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Pengambilan Alkohol?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="alkohol" value="Yes"> Yes</label>
+            <label><input type="radio" name="alkohol" value="No" checked> No</label>
+          </div>
+        </div>
+        <div class="form-group col-50">
+          <label class="form-label">Anda Merokok/Vape?</label>
+          <select id="merokok" name="merokok" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Merokok">Merokok</option>
+            <option value="Tidak Merokok">Tidak Merokok</option>
+            <option value="Berhenti Merokok">Berhenti Merokok</option>
+            <option value="Vape">Vape</option>
+            <option value="Kedua-duanya">Kedua-duanya</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Maklumat Rekod Perubatan (Tandakan jika YA)</label>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px; font-size: 0.9rem; color: #333;">
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Masalah mata"> Masalah mata (termasuk akuiti visual atau rabun malam)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Masalah telinga"> Masalah telinga (termasuk pendengaran, penyakit Telinga dalam, atau vertigo)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Hidung"> Hidung ( masalah menghidu bau )</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Sakit kepala teruk"> Sakit kepala teruk, pening atau migrain</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit penyelarasan"> Penyakit yang melibatkan penyelarasan contohnya parkinson</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Epilepsi"> Epilepsi, sawan atau konvulsi semula jadi apa-apa jenis</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Strok"> Strok dengan komplikasi</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Tekanan darah tinggi"> Tekanan darah tinggi</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit jantung"> Penyakit jantung (termasuk IHD, kegagalan jantung atau arrythmia</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit jantung kongenital"> Penyakit jantung kongenital dengan cardiomegaly, ECGabnormaliti atau pengoksigenan yang tidak mencukupi</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Asma"> Asma</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="COAD"> COAD</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Jangkitan pulmonari akut"> Jangkitan pulmonari akut ( termasuk T B)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit ulser Peptik"> Penyakit ulser Peptik</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Kencing manis"> Kencing manis</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit buah pinggang"> Penyakit buah pinggang/ Kegagalan buah pinggang</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Kecacatan"> Kecacatan, ketidakupayaan atau amputasi anggota</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit otot"> Penyakit otot, tulang atau sendi (kronik atau berulang)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Keadaan kulit radang"> Keadaan kulit radang akut atau kronik</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Penyakit mental"> Penyakit mental ( termasuk depression, psychosis, mania or anxiety)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Kebergantungan dadah"> Kebergantungan dadah dan alkohol (semasa atau yang lalu)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Claustrophobia"> Claustrophobia (takut ruang tertutup)</label>
+          <label><input type="checkbox" name="rekod_perubatan[]" value="Sebarang masalah kesihatan"> Sebarang masalah kesihatan yang lain atau kecederaan</label>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top: 20px; align-items: flex-start;">
+        <div class="form-group col-33">
+          <label class="form-label">Adakah anda sedang hamil?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="sedang_hamil" value="Yes" onclick="toggleHamil()"> Yes</label>
+            <label><input type="radio" name="sedang_hamil" value="No" checked onclick="toggleHamil()"> No</label>
+          </div>
+        </div>
+        
+        <div id="maklumat_hamil_section" class="form-row col-70 hidden" style="margin-top: 0; gap: 20px;">
+          <div class="form-group col-50" style="margin-bottom: 0;">
+            <label class="form-label">Usia Kandungan</label>
+            <input type="text" id="usia_kandungan" name="usia_kandungan" class="form-control">
+          </div>
+          <div class="form-group col-50" style="margin-bottom: 0;">
+            <label class="form-label">Kandungan anak ke berapa?</label>
+            <input type="text" id="kandungan_ke" name="kandungan_ke" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 40px;">Pengisytiharan dan Perakuan Pekerja</h2>
+      
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Diperakui Oleh <span style="color:red;">*</span></label>
+          <div class="signature-container">
+            <div id="draw-mode-2">
+              <canvas id="signature-pad-2" width="400" height="150"></canvas>
+              <button type="button" onclick="clearSignature('signature-pad-2')" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#666; margin-top:5px;">&times;</button>
+            </div>
+            <div id="type-mode-2" class="hidden">
+              <input type="text" id="signature-text-2" class="form-control" placeholder="Type signature...">
+            </div>
+            <div style="text-align: right; margin-top: 5px; font-size: 0.85rem;">
+              <a href="#" id="btn-draw-2" class="sig-btn active-mode" onclick="setSignatureMode('draw', '2'); return false;">draw</a>
+              <a href="#" id="btn-type-2" class="sig-btn" onclick="setSignatureMode('type', '2'); return false;">type</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-50" style="align-self: flex-start;">
+          <label class="form-label">Tarikh Perakuan <span style="color:red;">*</span></label>
+          <input type="date" id="tarikh_perakuan" name="tarikh_perakuan" class="form-control">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(7)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep(7)">Next ></button>
+        </div>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div>
+
+    <div id="step-8" class="form-step">
+      
+      <div class="form-group" style="max-width: 300px;">
+        <label class="form-label">Branch Code <span style="color:red;">*</span></label>
+        <select id="branch_code" name="branch_code" class="form-control">
+          <option value="">Sila Pilih...</option>
+          <option value="FINANCE">FINANCE</option>
+          <option value="HQ">HQ</option>
+          <option value="IPOH">IPOH</option>
+          <option value="KPAR">KPAR</option>
+          <option value="KUTN">KUTN</option>
+          <option value="MSAI">MSAI</option>
+          <option value="SA15">SA15</option>
+          <option value="SKEM">SKEM</option>
+          <option value="SNWG">SNWG</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-30">
+          <label class="form-label">Staff ID</label>
+          <input type="text" id="staff_id" name="staff_id" class="form-control">
+        </div>
+        <div class="form-group col-70">
+          <label class="form-label">Staff Name <span style="color:red;">*</span></label>
+          <input type="text" id="staff_name" name="staff_name" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-33">
+          <label class="form-label">Join Date <span style="color:red;">*</span></label>
+          <input type="date" id="join_date" name="join_date" class="form-control">
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">Jawatan <span style="color:red;">*</span></label>
+          <select id="staff_jawatan" name="staff_jawatan" class="form-control">
+            <option value="">Sila Pilih...</option>
+            <option value="Store Assistant">Store Assistant</option>
+            <option value="Branch Manager">Branch Manager</option>
+            <option value="Sales Advisor ( Online )">Sales Advisor ( Online )</option>
+            <option value="Assistant Branch Manager">Assistant Branch Manager</option>
+            <option value="Supervisor">Supervisor</option>
+            <option value="Retail Assistant">Retail Assistant</option>
+            <option value="Cashier">Cashier</option>
+            <option value="Manager">Manager</option>
+            <option value="Assistant Manager">Assistant Manager</option>
+            <option value="Executive">Executive</option>
+            <option value="Lorry Driver">Lorry Driver</option>
+            <option value="General Worker">General Worker</option>
+            <option value="Warehouse Executive">Warehouse Executive</option>
+          </select>
+        </div>
+        <div class="form-group col-33">
+          <label class="form-label">Alamat Email <span style="color:red;">*</span></label>
+          <input type="email" id="staff_email" name="staff_email" class="form-control">
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 40px; background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <div style="flex: 1; padding-right: 20px;">
+          <h2 class="section-title" style="margin-top: 0; border: none; padding-bottom: 0;">1. Maklumat Am</h2>
+          <p class="form-label-normal" style="margin-top: 15px;"><strong>Tagline:</strong> <em>"Make Available Everytime"</em></p>
+          <p class="form-label-normal" style="text-align: justify; margin-top: 15px;"><strong>Misi: SK RICH TRADING SDN BHD</strong> adalah syarikat yang didorong oleh tujuan yang bertujuan untuk menetapkan piawaian kecemerlangan perkhidmatan. Menyediakan kualiti dan nilai unnggul yang mampu meningkatkan kehidupan pelanggan untuk kini dan untuk generasi akan datang.</p>
+          <p class="form-label-normal" style="text-align: justify; margin-top: 15px;"><strong>Visi:</strong> Untuk meningkatkan kehidupan pelanggan, dengan menyediakan produk berkualiti di pasaran, sambil memastikan kepuasan pelanggan itu adalah teras kepada segala yang kami lakukan.</p>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 100px; padding-left: 20px; border-left: 1px solid #cbd5e1; height: 100%;">
+          <label class="form-label" style="text-align: center; margin-bottom: 10px;">Perakuan</label>
+          <label class="switch">
+            <input type="checkbox" id="perakuan_toggle" onchange="updatePerakuanText()">
+            <span class="slider"></span>
+          </label>
+          <span id="perakuan_text" style="font-size: 0.85rem; color: #64748b; margin-top: 8px; font-weight: 500;">&#9711; Unread</span>
+        </div>
+      </div>
+      <div id="polisi_prosedur_section" class="hidden" style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 20px; background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <div style="flex: 1; padding-right: 20px;">
+          <h2 class="section-title" style="margin-top: 0; border: none; padding-bottom: 0;">2. Polisi dan Prosedur</h2>
+          
+          <h3 class="subsection-title" style="margin-top: 20px;">Kod Etika</h3>
+          <p class="form-label-normal" style="text-align: justify;">Semua pekerja dikehendaki mengekalkan profesionalisme, kejujuran, dan rasa hormat di tempat kerja. Sebarang tindakan yang melanggar nilai ini boleh dikenakan tindakan tatatertib.</p>
+          
+          <h3 class="subsection-title" style="margin-top: 20px;">Polisi Kehadiran</h3>
+          <p class="form-label-normal" style="text-align: justify;">Pekerja mesti hadir bekerja mengikut waktu yang telah ditetapkan. Sebarang ketidakhadiran hendaklah dimaklumkan kepada [pengurus & HR] lebih awal.</p>
+          
+          <h3 class="subsection-title" style="margin-top: 20px;">Kesihatan dan Keselamatan</h3>
+          <p class="form-label-normal" style="text-align: justify;">Keselamatan adalah keutamaan di <strong>SK RICH TRADING SDN BHD</strong>. Semua pekerja perlu mematuhi protokol keselamatan tempat kerja dan melaporkan sebarang bahaya dengan segera.</p>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 100px; padding-left: 20px; border-left: 1px solid #cbd5e1; height: 100%;">
+          <label class="form-label" style="text-align: center; margin-bottom: 10px;">Perakuan</label>
+          <label class="switch">
+            <input type="checkbox" id="perakuan_toggle_2" onchange="updatePerakuanText2()">
+            <span class="slider"></span>
+          </label>
+          <span id="perakuan_text_2" style="font-size: 0.85rem; color: #64748b; margin-top: 8px; font-weight: 500;">&#9711; Unread</span>
+        </div>
+      </div>
+
+      <div id="faedah_kompensasi_section" class="hidden" style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 20px; background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <div style="flex: 1; padding-right: 20px;">
+          <h2 class="section-title" style="margin-top: 0; border: none; padding-bottom: 0;">3. Garis Panduan Tempat Kerja</h2>
+          
+          <h3 class="subsection-title" style="margin-top: 20px;">a) Pelantikan</h3>
+          <p class="form-label-normal" style="text-align: justify;">Pekerja akan menerima surat pelantikan yang menyatakan permulaan gaji, tempoh perkhidmatan, tempoh percubaan dan satu salinan perlu ditandatangani sebagai persetujuan ke atas penerimaan tawaran pelantikan.<br>
+            Pelantikan akan dimulakan dengan 3 bulan pertama sebagai Kontrak Untuk Perkhidmatan. kemudian diserap kepada Kontrak Perkhidmatan dan menjalani tambahan 3 bulan percubaan dan seterusnya jawatan akan disahkan.<br>
+            Tempoh Kontrak Untuk Perkhidmatan
+            <br>
+            Dalam tempoh kontrak, pekerja tidak mendapat cuti berbayar kecuali cuti ganti semasa bekerja dalam cuti umum atau bekerja pada hari rehat.
+            Pekerja akan dimaklumkan status perkhidmatan selewat-lewatnya 14 hari sebelum tamat tempoh kontrak samada perkhidmatan ditamatkan atau dilanjutkan atau disambung kepada tempoh kontrak percubaan.<br>
+            <br>
+            <strong>Tempoh kontrak (Percubaan)</strong><br>
+            <br>
+            Semua pekerja perlu menjalani tempoh percubaan minima 3 bulan dan dalam jangkamasa ini penilaian prestasi dilakukan untuk pengesahan dalam jawatan. Tempoh percubaan boleh dipanjangkan sekiranya tahap prestasi yang dinilai tidak mencapai tahap minima yang dikehendaki.<br>
+            Dalam tempoh percubaan, tiada kelayakan cuti berbayar kecuali cuti ganti semasa bekerja dalam cuti umum.<br>
+            Pekerja akan dimaklumkan secara bertulis berkenaan pengesahan jawatan atau lanjutan tempoh percubaan. Sekiranya surat pengesahan belum diterima, tempoh percubaan diteruskan sehingga dimaklumkan secara bertulis..<br>
+            <br>
+            <strong>Pertukaran</strong><br>
+            <br>
+            Seseorang pekerja boleh ditukarkan atau dipindahkan daripada satu cawangan kepada cawangan lain. Pekerja juga mungkin dikehendaki menjalankan tugas-tugas tambahan selain daripada tugas-tugas biasa dalam jawatan lantikannya.</p>
+          
+          <h3 class="subsection-title" style="margin-top: 20px;">b) Waktu Kerja</h3>
+          <p class="form-label-normal" style="text-align: justify;">Pekerja Wajib hadir bekerja mengikut masa yang telah ditetapkan atau dianggap hadir lewat. Ketidakhadiran tanpa makluman dan kelulusan pengurus atau HR selama 2 hari berturut dianggap melanggar kontrak perkhidmatan dan boleh diberhentikan kerja serta semerta tanpa sebarang notis awal.<br>
+        <br>
+        Waktu kerja bergantung kepada lokasi atau cawangan yang ditetapkan. Waktu kerja normal adalah <br>
+        <br>
+        1. Bahagian Pengurusan <strong>VALOOBUY</strong><br>
+        <br>
+        Hari Bekerja: Isnin hingga Jumaat<br>
+        <br>
+        Waktu Bekerja: 9.00 pagi hingga 6.00 petang<br>
+        <br>
+        Waktu rehat: 1.00 petang hingga 2 petang (Terhad kepada 1 jam sahaja bergantung kepada keperluan keadaan)<br>
+        <br>   
+        Waktu rehat (Jumaat): 1 jam 15 minit (hanya untuk pekerja lelaki muslim sahaja)<br>
+        <br>
+        <br>
+        <br>
+        2. Bahagian Operasi Cawangan <strong>VALOOBUY</strong><br>
+        <br>
+        Hari Bekerja: 6 hari bekerja seminggu<br>
+        <br>
+        Hari Rehat: 1 hari seminggu<br>
+        <br>
+        Waktu bekerja:<br>
+        <br>
+        Shift pagi - 9.45 pagi hingga 6.15 petang<br>
+        <br>
+        Shift petang - 12.45 tengahari hingga 9.15 malam<br>
+        <br>
+        Shift petang (Jumaat) - 12.30 tengahari hingga 9.15 malam (hanya untuk pekerja lelaki muslim sahaja)<br>
+        <br>
+        Waktu rehat: 1 jam fleksibel mengikut situasi semasa<br>
+        <br>
+        Waktu rehat (Jumaat): 1 jam 15 minit (Termasuk perlepasan solat jumaat)</p>
+
+        <h3 class="subsection-title" style="margin-top: 20px;">c) Panduan Cuti</h3>
+        <h3 class="subsection-title" style="margin-top: 20px;">Polisi Cuti</h3>
+          <p class="form-label-normal" style="text-align: justify;">
+            Pekerja <strong>WAJIB</strong> membuat permohonan cuti 7 hari lebih awal sebelum tarikh cuti yang diambil. Cuti sakit <strong>WAJIB</strong> dimaklumkan dalam tempoh 24 jam beserta dengan slip cuti sakit daripada pengamal perubatan kerajaan atau klinik panel yang berdaftar. Kegagalan membuat permohonan mengikut polisi ini boleh dikenakan tindakan tatatertib.<br>
+            <br>
+            Pekerja dibenarkan membuat permohonan cuti ke atas cuti yang dibenarkan/disediakan sahaja. Tiada istilah cuti tanpa gaji digunakan dalam Syarikat.<br>
+            <br>
+            Standard cuti yang disediakan untuk pekerja adalah:<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;Cuti Umum<br>
+            &nbsp;&nbsp;&nbsp;Cuti Sakit<br>
+            &nbsp;&nbsp;&nbsp;Cuti Hospital<br>
+            &nbsp;&nbsp;&nbsp;Cuti Tahunan<br>
+            <br>
+            Cuti tahunan yang telah diperuntukan tidak dibayar semula sekiranya pekerja gagal menghabiskan cuti dalam tempoh tahun tersebut.<br>
+            <br>
+            Lain-lain cuti yang disediakan (untuk pekerja yang telah disahkan jawatan)<br>
+            <br>
+            Cuti Ehsan (Kematian ahli keluarga terdekat) - 3 Hari<br>
+            Cuti kecemasan akibat bencana alam - 2 Hari<br>
+            Cuti perkahwinan pertama - 3 Hari<br>
+            Cuti Isteri bersalin - 7 Hari (untuk pekerja lelaki yang telah berkhidmat sekurang-kurangnya  12 bulan).<br>
+            Cuti bersalin - 98 Hari (untuk pekerja wanita sekurang-kurangnya hamil 22 minggu).<br>
+            Kelayakan cuti tahunan dan cuti sakit akan meningkat mengikut tahun perkhidmatan dan seperti yang termaktub di dalam Akta Pekerja 1955.<br>
+            <br>
+            Semua pekerja akan mendapat 11 hari minima cuti umum yang diwartakan setiap tahun. Pekerja akan diberi cuti ganti 1 hari bagi 6 hari cuti umum perayaan jika pekerja dijadualkan bertugas pada hari cuti tersebut.</p>
+
+            <h3 class="subsection-title" style="margin-top: 20px;">d) Kod Pakaian</h3>
+          <p class="form-label-normal" style="text-align: justify;">Pekerja diwajibkan memakai pakaian rasmi yang telah ditetapkan setiap kali dalam waktu bekerja. Sila rujuk SOP Kod Pakaian. (klik <a href="https://staff.skrichgroup.com/index.php/sop-new/tatacara-perapian-diri" target="_blank">sini</a>)</p>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 100px; padding-left: 20px; border-left: 1px solid #cbd5e1; height: 100%;">
+          <label class="form-label" style="text-align: center; margin-bottom: 10px;">Perakuan</label>
+          <label class="switch">
+            <input type="checkbox" id="perakuan_toggle_3" onchange="updatePerakuanText3()">
+            <span class="slider"></span>
+          </label>
+          <span id="perakuan_text_3" style="font-size: 0.85rem; color: #64748b; margin-top: 8px; font-weight: 500;">&#9711; Unread</span>
+        </div>
+      </div>
+
+      <div class="button-group" style="justify-content: flex-start; gap: 15px;">
+        <button type="button" class="btn btn-outline" onclick="prevStep(8)">< Back</button>
+        <button type="button" id="btn-next-step8" class="btn btn-primary" onclick="handleStep8Next()">Next ></button>
+        <button type="button" class="btn btn-outline">Save</button>
+      </div>
+    </div> 
+    
+    <div id="step-9" class="form-step">
+      <h2 class="section-title">Commision (Branch)</h2>
+
+      <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 30px;">
+        <div class="form-row">
+          <div class="form-group col-50">
+            <label class="form-label">Staff ID</label>
+            <input type="text" id="display_staff_id" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-50">
+            <label class="form-label">Employee Name</label>
+            <input type="text" id="display_employee_name" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-33">
+            <label class="form-label">NRIC / Passport No.</label>
+            <input type="text" id="display_nric" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">Commission ( Branch )</label>
+            <input type="text" id="display_location" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">Position</label>
+            <input type="text" id="display_position" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 30px;">
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="pengakuan_1" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Cawangan mencapai atau melepasi tahap pencapaian jualan bulanan yang telah ditetapkan.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="pengakuan_2" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Pekerja bebas aduan pelanggan berkaitan mutu layanan perkhidmatan.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="pengakuan_3" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Pekerja bebas daripada rekod kesalahan berat atau disiplin.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="pengakuan_4" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Pekerja tidak mempunyai rekod kehadiran lewat, cuti tanpa gaji, cuti tanpa kelulusan (absent), atau cuti yang bersambung dengan cuti rehat.
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Tandatangan Pekerja <span style="color:red;">*</span></label>
+          <div class="signature-container">
+            <div id="draw-mode-3">
+              <canvas id="signature-pad-3" width="400" height="150"></canvas>
+              <button type="button" onclick="clearSignature('signature-pad-3')" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#666; margin-top:5px;">&times;</button>
+            </div>
+            <div id="type-mode-3" class="hidden">
+              <input type="text" id="signature-text-3" class="form-control" placeholder="Type signature...">
+            </div>
+            <div style="text-align: right; margin-top: 5px; font-size: 0.85rem;">
+              <a href="#" id="btn-draw-3" class="sig-btn active-mode" onclick="setSignatureMode('draw', '3'); return false;">draw</a>
+              <a href="#" id="btn-type-3" class="sig-btn" onclick="setSignatureMode('type', '3'); return false;">type</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-50" style="align-self: flex-start;">
+          <label class="form-label">Tarikh <span style="color:red;">*</span></label>
+          <input type="date" id="tarikh_pengakuan" name="tarikh_pengakuan" class="form-control">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(9)">< Back</button>
+        <button type="button" class="btn btn-primary" onclick="nextStep(9)">Next ></button>
+        <button type="button" class="btn btn-outline">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="step-10" class="form-step">
+      <h2 class="section-title">Attendance Allowance</h2>
+
+      <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 30px;">
+        <div class="form-row">
+          <div class="form-group col-50">
+            <label class="form-label">Staff ID</label>
+            <input type="text" id="display_staff_id" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-50">
+            <label class="form-label">Employee Name</label>
+            <input type="text" id="display_employee_name" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-33">
+            <label class="form-label">NRIC / Passport No.</label>
+            <input type="text" id="display_nric" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">Location</label>
+            <input type="text" id="display_location" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+          <div class="form-group col-33">
+            <label class="form-label">Position</label>
+            <input type="text" id="display_position" class="form-control" readonly style="background-color: #e2e8f0; color: #64748b; cursor: not-allowed;">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 30px;">
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_1" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Tidak menerima surat teguran /​ Amaran bagi salah laku yang dilakukan pada bulan semasa. Salah laku ini adalah merujuk kepada kelakuan atau sikap yang boleh menjejaskan operasi semasa dan prestasi kerja.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_2" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Tidak mempunyai rekod kedatangan lewat dalam bulan semasa samada lewat hadir kerja, lewat mulakan tugas selepas waktu rehat atau tamat waktu kerja lebih awal daripada waktu yang telah ditetapkan.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_3" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="margin: 0; color: #334155;">
+              Pengambilan cuti sakit tidak melebihi daripada satu (1) hari dalam bulan semasa.
+            </span>
+          </label>
+          
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_4" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Sijil Cuti Sakit yang diperolehi mesti daripada klinik panel (jika berdaftar)/​hospital Kerajaan.
+            </span>
+          </label>
+
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_5" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Pengambilan Cuti Tahunan atau Cuti Ganti yang tidak bersambung dengan Cuti Rehat atau Cuti Umum samada sebelum atau/​dan selepas.
+            </span>
+          </label>
+
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_6" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Tidak mengambil sebarang jenis cuti yang diklasifikasikan sebagai cuti tanpa gaji atau cuti kecemasan samada satu (1) atau setengah (0.5) hari dalam bulan semasa.
+            </span>
+          </label>
+
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_7" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Tidak mengambil cuti tanpa kebenaran pengurus, tidak cuti kerana kegagalan hadir bekerja (Ponteng) atau tidak Cuti Sakit tanpa mengemukakan dokumen daripada pengamal perubatan yang sah.
+            </span>
+          </label>
+
+          <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+            <input type="checkbox" name="allowance_8" style="margin-top: 4px; min-width: 18px; height: 18px; accent-color: #c74c2b;">
+            <span class="form-label-normal" style="text-align: justify; margin: 0; color: #334155;">
+              Tidak cuti sakit berpanjangan samada kuarantin atau cuti sakit yang berpanjangan.
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-50">
+          <label class="form-label">Tandatangan Pekerja <span style="color:red;">*</span></label>
+          <div class="signature-container">
+            <div id="draw-mode-4">
+              <canvas id="signature-pad-4" width="400" height="150"></canvas>
+              <button type="button" onclick="clearSignature('signature-pad-4')" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:#666; margin-top:5px;">&times;</button>
+            </div>
+            <div id="type-mode-4" class="hidden">
+              <input type="text" id="signature-text-4" class="form-control" placeholder="Type signature...">
+            </div>
+            <div style="text-align: right; margin-top: 5px; font-size: 0.85rem;">
+              <a href="#" id="btn-draw-4" class="sig-btn active-mode" onclick="setSignatureMode('draw', '4'); return false;">draw</a>
+              <a href="#" id="btn-type-4" class="sig-btn" onclick="setSignatureMode('type', '4'); return false;">type</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group col-50" style="align-self: flex-start;">
+          <label class="form-label">Tarikh <span style="color:red;">*</span></label>
+          <input type="date" id="tarikh_pengakuan" name="tarikh_pengakuan" class="form-control">
+        </div>
+      </div>
+
+      <div class="button-group">
+        <div class="nav-buttons-left">
+          <button type="button" class="btn btn-outline" onclick="prevStep(10)">< Back</button>
+          <button type="button" class="btn btn-primary" onclick="submitForm()">Submit Form</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzt0CXsGBILn3A2-r5zwKtaG8Ug8Y8II-NVkFGEUd-baTcsF6tD9OwWmDgTV5-sKtbv/exec"; 
+
+    // Populates Country Dropdown
+    const countries = [
+      "Afghanistan", "Albania", "Algeria", "Australia", "Austria", "Bangladesh", "Belgium", "Brazil", "Brunei", "Cambodia", "Canada", "China", "Colombia", "Denmark", "Egypt", "Fiji", "Finland", "France", "Germany", "Greece", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Italy", "Japan", "Jordan", "Kenya", "Kuwait", "Laos", "Lebanon", "Malaysia", "Maldives", "Mexico", "Morocco", "Myanmar", "Nepal", "Netherlands", "New Zealand", "Nigeria", "Norway", "Oman", "Pakistan", "Philippines", "Poland", "Portugal", "Qatar", "Russia", "Saudi Arabia", "Singapore", "South Africa", "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland", "Taiwan", "Thailand", "Turkey", "United Arab Emirates", "United Kingdom", "United States", "Vietnam"
+    ];
+
+    window.onload = function() {
+      const dropdowns = [document.getElementById('negara'), document.getElementById('surat_negara')];
+      dropdowns.forEach(dropdown => {
+        if (!dropdown) return;
+        countries.forEach(country => {
+          const option = document.createElement('option');
+          option.value = country;
+          option.textContent = country;
+          if (country === "Malaysia") option.selected = true;
+          dropdown.appendChild(option);
+        });
+      });
+      // Initialize both signature pads
+      initSignaturePad('signature-pad');
+      initSignaturePad('signature-pad-2');
+      initSignaturePad('signature-pad-3');
+    };
+
+    // Form Navigation & Conditional Logic
+    function updateProgress(stepId) {
+      for (let i = 1; i <= 10; i++) {
+        const indicator = document.getElementById(`indicator-${i}`);
+        if (i < stepId) {
+          indicator.classList.add('completed');
+          indicator.classList.remove('active');
+        } else if (i === stepId) {
+          indicator.classList.add('active');
+          indicator.classList.remove('completed');
+        } else {
+          indicator.classList.remove('active', 'completed');
+        }
+      }
+    }
+
+    function nextStep(currentStep) {
+      document.getElementById(`step-${currentStep}`).classList.remove('active');
+      const nextStepId = currentStep + 1;
+      document.getElementById(`step-${nextStepId}`).classList.add('active');
+      
+      updateProgress(nextStepId); 
+      window.scrollTo({ top: 0, behavior: 'smooth' }); 
+
+      // Logik Auto-Populate & Canvas Resize
+      setTimeout(() => {
+        if (nextStepId === 5) resizeCanvas('signature-pad');
+        if (nextStepId === 7) resizeCanvas('signature-pad-2');
+        if (nextStepId === 9) {
+          resizeCanvas('signature-pad-3');
+          // Tarik data secara automatik ke Langkah 9
+          document.getElementById('display_staff_id').value = document.getElementById('staff_id').value || '-';
+          document.getElementById('display_employee_name').value = document.getElementById('staff_name').value || '-';
+          document.getElementById('display_nric').value = document.getElementById('ic_passport').value || '-';
+          document.getElementById('display_location').value = document.getElementById('cawangan_dimohon').value || '-';
+          document.getElementById('display_position').value = document.getElementById('jawatan_dimohon').value || '-';
+        }
+      }, 50);
+    }
+
+    function prevStep(currentStep) {
+      document.getElementById(`step-${currentStep}`).classList.remove('active');
+      const prevStepId = currentStep - 1;
+      document.getElementById(`step-${prevStepId}`).classList.add('active');
+      
+      updateProgress(prevStepId); // Kemas kini progress bar
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMailingAddress() {
+      const isDifferent = document.querySelector('input[name="alamat_berbeza"]:checked').value === 'Yes';
+      document.getElementById('alamat_surat_menyurat_section').classList.toggle('hidden', !isDifferent);
+    }
+
+    function toggleKerjaSekarang() {
+      const isKerja = document.querySelector('input[name="status_pekerjaan_sekarang"]:checked').value === 'Masih Bekerja';
+      document.getElementById('tempoh_notis_section').classList.toggle('hidden', !isKerja);
+      document.getElementById('maklumat_pekerjaan_sekarang_section').classList.toggle('hidden', !isKerja);
+    }
+
+    function togglePolis() {
+      const show = document.querySelector('input[name="kes_polis"]:checked').value === 'Yes';
+      document.getElementById('kes_polis_section').classList.toggle('hidden', !show);
+    }
+    function toggleKerjaSKRich() {
+      const show = document.querySelector('input[name="kerja_sk_rich"]:checked').value === 'Yes';
+      document.getElementById('kerja_sk_rich_section').classList.toggle('hidden', !show);
+    }
+    function toggleSaudaraSKRich() {
+      const show = document.querySelector('input[name="saudara_sk_rich"]:checked').value === 'Yes';
+      document.getElementById('saudara_sk_rich_section').classList.toggle('hidden', !show);
+    }
+    function toggleOKU() {
+      const show = document.querySelector('input[name="oku"]:checked').value === 'Yes';
+      document.getElementById('oku_section').classList.toggle('hidden', !show);
+    }
+    
+    // Page 5 Penyakit toggle
+    function togglePenyakit() {
+      // If "No" (I DO have a disease), show the text box.
+      const show = document.querySelector('input[name="tiada_penyakit"]:checked').value === 'No';
+      document.getElementById('penyakit_section').classList.toggle('hidden', !show);
+    }
+
+    // --- Dynamic Row Functions ---
+    function removeRow(button) { button.parentElement.remove(); }
+
+    function addWarisRow() {
+      const container = document.getElementById('waris_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="waris_nama[]"><input type="text" class="form-control col-field" name="waris_hubungan[]"><input type="text" class="form-control col-field" name="waris_telefon[]">`;
+      container.appendChild(row);
+    }
+    function addKeluargaRow() {
+      const container = document.getElementById('keluarga_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="keluarga_nama[]" style="flex:2.5;" placeholder="Nama"><input type="text" class="form-control col-field" name="keluarga_umur[]" style="flex:1;" placeholder="Umur"><input type="text" class="form-control col-field" name="keluarga_pekerjaan[]" style="flex:2;" placeholder="Pekerjaan"><input type="text" class="form-control col-field" name="keluarga_phone[]" style="flex:2;" placeholder="Nombor Telefon">`;
+      container.appendChild(row);
+    }
+    function addPendidikanRow() {
+      const container = document.getElementById('pendidikan_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="pendidikan_sekolah[]" style="flex:3;" placeholder="Sekolah/Kolej/Universiti"><input type="text" class="form-control col-field" name="pendidikan_pencapaian[]" style="flex:2;" placeholder="Pencapaian"><input type="text" class="form-control col-field" name="pendidikan_tahun[]" style="flex:1;" placeholder="Tahun"><input type="text" class="form-control col-field" name="pendidikan_gred[]" style="flex:1;" placeholder="Gred Akhir">`;
+      container.appendChild(row);
+    }
+    function addPengalamanRow() {
+      const container = document.getElementById('pengalaman_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="kerja_majikan[]" style="flex:2;" placeholder="Majikan"><input type="text" class="form-control col-field" name="kerja_tempoh[]" style="flex:1;"><input type="text" class="form-control col-field" name="kerja_jawatan[]" style="flex:2;" placeholder="Jawatan"><input type="text" class="form-control col-field" name="kerja_gaji[]" style="flex:1;" placeholder="Gaji"><input type="text" class="form-control col-field" name="kerja_sebab[]" style="flex:2;" placeholder="Sebab berhenti">`;
+      container.appendChild(row);
+    }
+    function addBahasaRow() {
+      const container = document.getElementById('bahasa_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="bahasa_lain[]" placeholder="Bahasa"><input type="text" class="form-control col-field" name="bahasa_tahap[]" placeholder="Tahap">`;
+      container.appendChild(row);
+    }
+    function addRujukanRow() {
+      const container = document.getElementById('rujukan_container');
+      const row = document.createElement('div');
+      row.className = 'form-row dynamic-row';
+      row.innerHTML = `<button type="button" class="btn-remove" onclick="removeRow(this)">&#10005;</button><input type="text" class="form-control col-field" name="rujukan_nama[]"><input type="text" class="form-control col-field" name="rujukan_jawatan[]"><input type="text" class="form-control col-field" name="rujukan_syarikat[]"><input type="text" class="form-control col-field" name="rujukan_telefon[]">`;
+      container.appendChild(row);
+    }
+
+    // --- Signature Pad Logic ---
+    const sigPads = {};
+
+    function initSignaturePad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      sigPads[canvasId] = { canvas, ctx, isDrawing: false, lastX: 0, lastY: 0 };
+
+      canvas.addEventListener('mousedown', (e) => startDrawing(e, canvasId));
+      canvas.addEventListener('mousemove', (e) => draw(e, canvasId));
+      canvas.addEventListener('mouseup', () => stopDrawing(canvasId));
+      canvas.addEventListener('mouseout', () => stopDrawing(canvasId));
+
+      canvas.addEventListener('touchstart', (e) => startDrawing(e, canvasId), {passive: false});
+      canvas.addEventListener('touchmove', (e) => draw(e, canvasId), {passive: false});
+      canvas.addEventListener('touchend', () => stopDrawing(canvasId));
+    }
+
+    function getMousePos(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      let clientX = e.clientX; let clientY = e.clientY;
+      if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX; clientY = e.touches[0].clientY;
+      }
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDrawing(e, id) {
+      const pad = sigPads[id];
+      if (!pad) return;
+      pad.isDrawing = true;
+      const pos = getMousePos(e, pad.canvas);
+      pad.lastX = pos.x; pad.lastY = pos.y;
+      e.preventDefault(); 
+    }
+
+    function draw(e, id) {
+      const pad = sigPads[id];
+      if (!pad || !pad.isDrawing) return;
+      e.preventDefault();
+      const pos = getMousePos(e, pad.canvas);
+      pad.ctx.lineWidth = 2;
+      pad.ctx.lineCap = 'round';
+      pad.ctx.strokeStyle = '#000';
+      pad.ctx.beginPath();
+      pad.ctx.moveTo(pad.lastX, pad.lastY);
+      pad.ctx.lineTo(pos.x, pos.y);
+      pad.ctx.stroke();
+      pad.lastX = pos.x; pad.lastY = pos.y;
+    }
+
+    function stopDrawing(id) { 
+      if (sigPads[id]) sigPads[id].isDrawing = false; 
+    }
+
+    function clearSignature(id) {
+      const targetId = id === undefined ? 'signature-pad' : id;
+      const pad = sigPads[targetId];
+      if(pad) pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+    }
+
+    function setSignatureMode(mode, suffix = '') {
+      const prefix = suffix === '' ? '' : `-${suffix}`;
+      const drawMode = document.getElementById(`draw-mode${prefix}`);
+      const typeMode = document.getElementById(`type-mode${prefix}`);
+      const btnDraw = document.getElementById(`btn-draw${prefix}`);
+      const btnType = document.getElementById(`btn-type${prefix}`);
+
+      if (mode === 'draw') {
+        drawMode.classList.remove('hidden');
+        typeMode.classList.add('hidden');
+        btnDraw.classList.add('active-mode');
+        btnType.classList.remove('active-mode');
+      } else {
+        drawMode.classList.add('hidden');
+        typeMode.classList.remove('hidden');
+        btnDraw.classList.remove('active-mode');
+        btnType.classList.add('active-mode');
+      }
+    }
+
+    // Helper fungsi untuk dapatkan fail dalam bentuk base64
+    async function getFileBase64(id) {
+      const file = document.getElementById(id).files[0];
+      if (!file) return null;
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({ name: file.name, mimeType: file.type, data: reader.result.split(',')[1] });
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Helper fungsi untuk tangkap input dinamik (Array) macam waris, pengalaman
+    function getArrayData(containerId, inputNames) {
+      const container = document.getElementById(containerId);
+      if(!container) return "";
+      const rows = container.querySelectorAll('.dynamic-row');
+      let result = [];
+      rows.forEach(row => {
+        let rowData = [];
+        inputNames.forEach(name => {
+          const input = row.querySelector(`[name="${name}"]`);
+          rowData.push(input ? input.value : "");
+        });
+        // Abaikan baris jika kosong semua
+        if(rowData.join('').trim() !== "") {
+          result.push(rowData.join(' | '));
+        }
+      });
+      return result.join('\n'); // Pisahkan baris dengan baris baru (newline)
+    }
+
+    // Helper untuk checkbox
+    function getCheckedValues(name) {
+      const checkboxes = document.querySelectorAll(`input[name="${name}"]:checked`);
+      let values = [];
+      checkboxes.forEach((cb) => values.push(cb.value || cb.nextElementSibling.innerText.trim()));
+      return values.join('\n');
+    }
+    
+    // Helper untuk radio
+    function getRadioValue(name) {
+      const radio = document.querySelector(`input[name="${name}"]:checked`);
+      return radio ? radio.value : '';
+    }
+
+    let jawatanLayakKomisen = []; 
+
+    // Fungsi untuk menarik senarai jawatan dari Google Sheets
+    async function fetchJawatanLayak() {
+      try {
+        const response = await fetch(WEB_APP_URL);
+        const result = await response.json();
+        
+        if (result.status === "Success") {
+          // Tukar semua data dari Google Sheets kepada huruf kecil & buang space tepi
+          jawatanLayakKomisen = result.data.map(j => j.trim().toLowerCase());
+          console.log("Senarai jawatan dimuat turun:", jawatanLayakKomisen);
+          
+          // Jalankan semakan sekali sebaik sahaja data siap dimuat turun
+          semakKelayakanKomisen();
+        } else {
+          console.error("Gagal memuat turun:", result.message);
+        }
+      } catch (error) {
+        console.error("Ralat rangkaian semasa memuat turun jawatan:", error);
+      }
+    }
+
+    // Panggil fungsi ini sebaik sahaja borang (window) dibuka
+    const originalOnLoad = window.onload;
+    window.onload = function() {
+      if (originalOnLoad) originalOnLoad(); 
+      fetchJawatanLayak(); 
+    };
+
+    // Pantau perubahan pada pilihan Jawatan (di Page 6)
+    document.getElementById('jawatan_dimohon').addEventListener('change', semakKelayakanKomisen);
+
+    // Fungsi untuk semak dan ubah UI
+    function semakKelayakanKomisen() {
+      const dropdown = document.getElementById('jawatan_dimohon');
+      if (!dropdown) return;
+
+      // Ambil nilai yang dipilih, tukar ke huruf kecil & buang space tepi
+      const jawatanDipilih = dropdown.value.trim().toLowerCase();
+      
+      // Semak jika padan (case-insensitive)
+      const adakahLayak = jawatanLayakKomisen.includes(jawatanDipilih);
+      
+      // Sembunyi atau tunjukkan bulatan indicator 9 & 10 pada Progress Bar
+      const ind9 = document.getElementById('indicator-9');
+      const ind10 = document.getElementById('indicator-10');
+      if(ind9) ind9.style.display = adakahLayak ? 'flex' : 'none';
+      if(ind10) ind10.style.display = adakahLayak ? 'flex' : 'none';
+      
+      // Tukar teks dan fungsi butang di Langkah 8
+      const btnStep8 = document.getElementById('btn-next-step8');
+      if(btnStep8) {
+        btnStep8.innerText = adakahLayak ? 'Next >' : 'Submit Form';
+        
+        // Tulis semula arahan onclick butang supaya sentiasa tepat
+        btnStep8.onclick = function() {
+          if (adakahLayak) {
+            nextStep(8); // Pergi ke Page 9
+          } else {
+            submitForm(); // Terus submit borang
+          }
+        };
+      }
+    }
+
+    // Fungsi khas apabila butang Next di Langkah 8 ditekan
+    function handleStep8Next() {
+      const jawatanDipilih = document.getElementById('jawatan_dimohon').value;
+      
+      if (jawatanLayakKomisen.includes(jawatanDipilih)) {
+        nextStep(8); // Pergi ke Langkah 9
+      } else {
+        submitForm(); // Abaikan Langkah 9 & 10, terus simpan data
+      }
+    }
+
+    // Fungsi Submit sebenar (100% Data Ekstraksi)
+    async function submitForm() {
+      // Tukar teks butang untuk beritahu pengguna ia sedang memproses
+      const submitBtn = document.querySelector('#step-10 .btn-primary');
+      if(submitBtn) { submitBtn.innerText = "Memproses... Sila Tunggu"; submitBtn.disabled = true; }
+
+      const val = (id) => document.getElementById(id) ? document.getElementById(id).value : '';
+
+      // Kumpul tandatangan (jika kosong, ia hantar null)
+      const getSig = (padId) => {
+        const pad = sigPads[padId];
+        if(!pad) return null;
+        const isCanvasEmpty = pad.canvas.toDataURL() === document.createElement('canvas').toDataURL();
+        if(isCanvasEmpty) return null;
+        return { name: "sig.png", mimeType: "image/png", data: pad.canvas.toDataURL().split(',')[1] };
+      };
+
+      const payload = {
+        files: {
+          swafoto: await getFileBase64('gambar_swafoto'),
+          resume: await getFileBase64('resume_upload'),
+          salinan_bank: await getFileBase64('salinan_akaun_bank')
+        },
+        signatures: {
+          sig1: getSig('signature-pad'),
+          sig2: getSig('signature-pad-2'),
+          sig3: getSig('signature-pad-3'),
+          sig4: getSig('signature-pad-4')
+        },
+        formA: {
+          jenis_pekerjaan: val('jenis_pekerjaan'),
+          nama_penuh: val('nama_penuh'),
+          ic_passport: val('ic_passport'),
+          umur: val('umur'),
+          alamat_berbeza: getRadioValue('alamat_berbeza'),
+          alamat_1: val('alamat_1'),
+          alamat_2: val('alamat_2'),
+          poskod: val('poskod'),
+          negara: val('negara'),
+          surat_alamat_1: val('surat_alamat_1'),
+          surat_poskod: val('surat_poskod'),
+          no_telefon: val('no_telefon'),
+          email: val('email'),
+          warganegara: val('warganegara'),
+          bangsa: val('bangsa'),
+          agama: val('agama'),
+          jantina: val('jantina'),
+          tarikh_lahir: val('tarikh_lahir'),
+          tempat_lahir: val('tempat_lahir'),
+          status_perkahwinan: val('status_perkahwinan'),
+          status_pekerjaan_sekarang: getRadioValue('status_pekerjaan_sekarang'),
+          tempoh_notis: val('tempoh_notis'),
+          majikan_sekarang: val('majikan_sekarang'),
+          tugas_sekarang: val('tugas_sekarang'),
+          alasan_cari_kerja: val('alasan_cari_kerja'),
+          bahasa_percakapan: val('bahasa_percakapan'),
+          bahasa_membaca: val('bahasa_membaca'),
+          bahasa_menulis: val('bahasa_menulis'),
+          kes_polis: getRadioValue('kes_polis'),
+          muflis: getRadioValue('muflis'),
+          kerja_sk_rich: getRadioValue('kerja_sk_rich'),
+          saudara_sk_rich: getRadioValue('saudara_sk_rich'),
+          oku: getRadioValue('oku'),
+          tiada_penyakit: getRadioValue('tiada_penyakit'),
+          penjelasan_penyakit: val('penjelasan_penyakit'),
+          tarikh_tandatangan: val('tarikh_tandatangan'),
+          jawatan_dimohon: val('jawatan_dimohon'),
+          cawangan_dimohon: val('cawangan_dimohon'),
+          jenis_pemilikan_akaun: val('jenis_pemilikan_akaun'),
+          nama_pemilik_akaun: val('nama_pemilik_akaun'),
+          nama_bank: val('nama_bank'),
+          no_akaun_bank: val('no_akaun_bank'),
+          no_kwsp: val('no_kwsp'),
+          no_perkeso: val('no_perkeso'),
+          no_tin: val('no_tin'),
+          berat_badan: val('berat_badan'),
+          tinggi: val('tinggi'),
+          alkohol: getRadioValue('alkohol'),
+          merokok: val('merokok'),
+          sedang_hamil: getRadioValue('sedang_hamil'),
+          tarikh_perakuan: val('tarikh_perakuan')
+        },
+        arrays: {
+          waris: getArrayData('waris_container', ['waris_nama[]', 'waris_hubungan[]', 'waris_telefon[]']),
+          keluarga: getArrayData('keluarga_container', ['keluarga_nama[]', 'keluarga_umur[]', 'keluarga_pekerjaan[]', 'keluarga_phone[]']),
+          pendidikan: getArrayData('pendidikan_container', ['pendidikan_sekolah[]', 'pendidikan_pencapaian[]', 'pendidikan_tahun[]', 'pendidikan_gred[]']),
+          pengalaman: getArrayData('pengalaman_container', ['kerja_majikan[]', 'kerja_tempoh[]', 'kerja_jawatan[]', 'kerja_gaji[]', 'kerja_sebab[]']),
+          bahasa_lain: getArrayData('bahasa_container', ['bahasa_lain[]', 'bahasa_tahap[]']),
+          rujukan: getArrayData('rujukan_container', ['rujukan_nama[]', 'rujukan_jawatan[]', 'rujukan_syarikat[]', 'rujukan_telefon[]']),
+          rekod_perubatan: getCheckedValues('rekod_perubatan[]')
+        },
+        formB: {
+          branch_code: val('branch_code'),
+          staff_id: val('staff_id'),
+          staff_name: val('staff_name'),
+          join_date: val('join_date'),
+          staff_jawatan: val('staff_jawatan'),
+          staff_email: val('staff_email')
+        },
+        formC: {
+          // Menangkap nilai checkbox persetujuan page 9
+          pengakuan_page9: getCheckedValues('pengakuan_1') + "\n" + getCheckedValues('pengakuan_2') + "\n" + getCheckedValues('pengakuan_3') + "\n" + getCheckedValues('pengakuan_4'),
+          tarikh_p9: val('tarikh_pengakuan'),
+          // Menangkap nilai checkbox persetujuan allowance page 10
+          allowance_page10: Array.from({length: 8}, (_, i) => getCheckedValues(`allowance_${i+1}`)).filter(x=>x).join('\n'),
+          tarikh_p10: val('tarikh_pengakuan_10') || val('tarikh_pengakuan') // Fallback jika ID belum ditukar
+        }
+      };
+
+      // Hantar ke Google Apps Script
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        
+        if (result.status === "Success") {
+          alert("Permohonan Berjaya Dihantar! Semua data dan fail telah disimpan.");
+          // Pilihan: Buat redirect ke muka surat lain jika mahu. Buat masa ini kita reload.
+          window.location.reload(); 
+        } else {
+          alert("Ralat semasa menyimpan: " + result.message);
+          if(submitBtn) { submitBtn.innerText = "Submit Form"; submitBtn.disabled = false; }
+        }
+      } catch (error) {
+        alert("Gagal menghubungi pelayan. Sila cuba lagi sebentar lagi.");
+        if(submitBtn) { submitBtn.innerText = "Submit Form"; submitBtn.disabled = false; }
+      }
+    }
+
+    function toggleAkaunBersama() {
+      const jenisAkaun = document.getElementById('jenis_pemilikan_akaun').value;
+      const hubunganSection = document.getElementById('hubungan_akaun_section');
+      
+      if (jenisAkaun === 'Akaun Pihak Lain') {
+        hubunganSection.classList.remove('hidden');
+      } else {
+        hubunganSection.classList.add('hidden');
+      }
+    }
+
+    function toggleHamil() {
+      const isHamil = document.querySelector('input[name="sedang_hamil"]:checked').value === 'Yes';
+      const hamilSection = document.getElementById('maklumat_hamil_section');
+      
+      if (isHamil) {
+        hamilSection.classList.remove('hidden');
+      } else {
+        hamilSection.classList.add('hidden');
+      }
+    }
+
+    function updatePerakuanText() {
+      const toggle = document.getElementById('perakuan_toggle');
+      const text = document.getElementById('perakuan_text');
+      const polisiSection = document.getElementById('polisi_prosedur_section');
+
+      if (toggle.checked) {
+        text.innerHTML = '&#9673; Read';
+        text.style.color = '#c74c2b';
+        // Munculkan bahagian 2
+        polisiSection.classList.remove('hidden'); 
+      } else {
+        text.innerHTML = '&#9711; Unread';
+        text.style.color = '#64748b';
+        // Sorokkan semula bahagian 2
+        polisiSection.classList.add('hidden');
+        
+        // (Pilihan) Uncheck toggle ke-2 jika bahagian ini disorok
+        document.getElementById('perakuan_toggle_2').checked = false;
+        updatePerakuanText2();
+      }
+    }
+
+    // Fungsi untuk Perakuan 2 (Polisi dan Prosedur)
+    function updatePerakuanText2() {
+      const toggle2 = document.getElementById('perakuan_toggle_2');
+      const text2 = document.getElementById('perakuan_text_2');
+      const faedahSection = document.getElementById('faedah_kompensasi_section');
+      
+      if (toggle2.checked) {
+        text2.innerHTML = '&#9673; Read';
+        text2.style.color = '#c74c2b';
+        // Munculkan bahagian 3
+        faedahSection.classList.remove('hidden'); 
+      } else {
+        text2.innerHTML = '&#9711; Unread';
+        text2.style.color = '#64748b';
+        // Sorokkan bahagian 3
+        faedahSection.classList.add('hidden');
+        
+        // Uncheck toggle ke-3 jika bahagian ini disorok
+        document.getElementById('perakuan_toggle_3').checked = false;
+        updatePerakuanText3();
+      }
+    }
+
+    // Fungsi untuk Perakuan 3 (Faedah dan Kompensasi)
+    function updatePerakuanText3() {
+      const toggle3 = document.getElementById('perakuan_toggle_3');
+      const text3 = document.getElementById('perakuan_text_3');
+      
+      if (toggle3.checked) {
+        text3.innerHTML = '&#9673; Read';
+        text3.style.color = '#c74c2b';
+      } else {
+        text3.innerHTML = '&#9711; Unread';
+        text3.style.color = '#64748b';
+      }
+    }
+  </script>
+</body>
+</html>
